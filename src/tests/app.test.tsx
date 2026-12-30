@@ -1,0 +1,69 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import App from '../App';
+import { useStore } from '../store/useStore';
+
+beforeEach(() => {
+  const wasm = readFileSync(resolve(process.cwd(), 'public/engine.wasm'));
+  vi.stubGlobal('fetch', async () => new Response(wasm, { status: 200 }));
+  vi.stubGlobal('ResizeObserver', class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  });
+  window.HTMLElement.prototype.setPointerCapture = () => {};
+  useStore.setState({ activeTab: 'composite' });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe('Application UI smoke tests', () => {
+  it('loads the Rust/WASM engine and displays computed composite results', async () => {
+    render(<App />);
+    await waitFor(() => expect(screen.getByText(/Rust\/WASM ready/)).toBeTruthy(), { timeout: 5000 });
+    expect(screen.getByText('Input Parameters')).toBeTruthy();
+    expect(screen.getByText('Numerical Results')).toBeTruthy();
+    expect(screen.getByText('Critical Fibre Stresses')).toBeTruthy();
+    expect(screen.getAllByText('Composite Girder Stress Analysis').length).toBeGreaterThan(0);
+  });
+
+  it('switches tabs to shrinkage, properties, report and settings without errors', async () => {
+    render(<App />);
+    await waitFor(() => expect(screen.getByText(/Rust\/WASM ready/)).toBeTruthy(), { timeout: 5000 });
+
+    fireEvent.click(screen.getByRole('button', { name: /Concrete Shrinkage Analysis/ }));
+    expect(screen.getByText('Shrinkage Input Parameters')).toBeTruthy();
+    expect(screen.getByText('Shrinkage Results')).toBeTruthy();
+    expect(screen.getByText(/Equivalent force P/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Section Properties/ }));
+    expect(screen.getByText('Steel-only')).toBeTruthy();
+    expect(screen.getByText('Transformed composite')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Calculation Report/ }));
+    expect(screen.getByText('Engineering Calculation Report')).toBeTruthy();
+    expect(screen.getByText(/Export PDF/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Settings$/ }));
+    expect(screen.getByText('Stress Colour Scale')).toBeTruthy();
+  });
+
+  it('reacts to geometry changes and flags invalid dimensions', async () => {
+    render(<App />);
+    await waitFor(() => expect(screen.getByText(/Rust\/WASM ready/)).toBeTruthy(), { timeout: 5000 });
+    const before = useStore.getState().result!.composite_section.neutral_axis_y;
+
+    useStore.getState().setField('tc', 220);
+    await waitFor(() => expect(useStore.getState().result!.composite_section.neutral_axis_y).not.toBeCloseTo(before, 3));
+
+    useStore.getState().setField('tw', 0);
+    await waitFor(() => expect(useStore.getState().result!.valid).toBe(false));
+    expect(screen.getByText(/Input errors/)).toBeTruthy();
+  });
+});

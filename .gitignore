@@ -1,0 +1,6 @@
+node_modules/
+dist/
+engine/target/
+tsconfig.tsbuildinfo
+*.log
+.DS_Store
