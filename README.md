@@ -7,6 +7,16 @@ axial force and differential shrinkage of the concrete deck slab.
 **Developed by Arvind Singh Rawat** — Bridge & Structural Design Engineer
 (RCC, PSC, steel structures and composite bridge engineering).
 
+## Live deployment
+
+Published via **GitHub Pages** (built and deployed automatically by the
+`Deploy to GitHub Pages` GitHub Actions workflow on every push to `main`):
+
+**https://6thsuspect.github.io/steel-composite-i-girder-analysis-tool/**
+
+The site is fully static — the Rust/WASM engine is compiled in CI and runs
+entirely in your browser; no server is involved in any calculation.
+
 ## Highlights
 
 - **Rust calculation engine compiled to WebAssembly** — all structural
