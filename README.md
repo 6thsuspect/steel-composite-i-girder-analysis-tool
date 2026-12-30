@@ -1,5 +1,7 @@
 # Steel Composite I-Girder Stress Analysis & Shrinkage Calculator
 
+[![Deploy to GitHub Pages](https://github.com/6thsuspect/steel-composite-i-girder-analysis-tool/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/6thsuspect/steel-composite-i-girder-analysis-tool/actions/workflows/deploy-pages.yml)
+
 A professional web-based structural engineering application for calculating and
 visualising stresses in steel composite I-girders subjected to bending moments,
 axial force and differential shrinkage of the concrete deck slab.
