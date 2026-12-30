@@ -1,0 +1,39 @@
+{
+  "name": "steel-composite-i-girder-analysis-tool",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Steel Composite I-Girder Stress Analysis & Shrinkage Calculator",
+  "scripts": {
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "dev": "npm run build:wasm && vite --host 0.0.0.0",
+    "build": "npm run build:wasm && tsc -b && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "npm run build:wasm && vitest run",
+    "test:rust": "cd engine && cargo test"
+  },
+  "dependencies": {
+    "jspdf": "^4.2.1",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^3.11.3",
+    "xlsx": "^0.18.5",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "jsdom": "^31.3.0",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}

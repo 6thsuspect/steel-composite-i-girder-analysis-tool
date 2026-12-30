@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body { @apply font-sans; }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button { opacity: 0.4; }
+}
+
+/* Print layout: show only the calculation report */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body, html, #root { background: white !important; color: black !important; height: auto !important; overflow: visible !important; }
+  .print\:hidden { display: none !important; }
+  main, main > div { height: auto !important; overflow: visible !important; }
+  section { break-inside: avoid; box-shadow: none !important; border-color: #cbd5e1 !important; }
+  table { font-size: 9px !important; }
+}
