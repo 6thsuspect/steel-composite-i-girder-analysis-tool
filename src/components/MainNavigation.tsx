@@ -1,6 +1,7 @@
 import React from 'react';
-import { Calculator, FileText, Layers, Moon, Settings as SettingsIcon, Sun, Waves } from 'lucide-react';
+import { Calculator, Download, FileText, Layers, Moon, Settings as SettingsIcon, Sun, Upload, Waves } from 'lucide-react';
 import { useStore } from '../store/useStore';
+import { useProjectFileActions } from '../utils/projectFile';
 import type { TabId } from '../types';
 
 const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
@@ -19,6 +20,7 @@ export const MainNavigation: React.FC = () => {
   const calculating = useStore((s) => s.calculating);
   const result = useStore((s) => s.result);
   const engineError = useStore((s) => s.engineError);
+  const { msg: projectMsg, fileRef, handleExport, handleImport, pickFile } = useProjectFileActions();
 
   return (
     <header className="z-30 shrink-0 border-b border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 print:hidden">
@@ -43,6 +45,32 @@ export const MainNavigation: React.FC = () => {
             <i className={`h-1.5 w-1.5 rounded-full ${calculating ? 'animate-pulse bg-current' : 'bg-current'}`} />
             {engineError ? 'Engine error' : calculating ? 'Calculating' : result?.valid ? 'Rust/WASM ready' : 'Input errors'}
           </span>
+          {projectMsg && (
+            <span title={projectMsg.text} className={`hidden max-w-[240px] truncate text-[10px] font-medium md:inline ${
+              projectMsg.kind === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
+            }`}>
+              {projectMsg.text}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={handleExport}
+            title="Export project as JSON"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span className="hidden lg:inline">Export JSON</span>
+          </button>
+          <button
+            type="button"
+            onClick={pickFile}
+            title="Import project from JSON"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            <span className="hidden lg:inline">Import JSON</span>
+          </button>
+          <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={handleImport} />
           <button
             type="button"
             onClick={() => setAppSetting('theme', theme === 'light' ? 'dark' : 'light')}

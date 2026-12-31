@@ -103,4 +103,10 @@ describe('Application UI smoke tests', () => {
     fireEvent.click(screen.getByTitle('Fit Screen'));
     await waitFor(() => expect(zoomBadge()).toBe('100%'));
   });
+
+  it('shows JSON export/import controls in the header', async () => {
+    render(<App />);
+    expect(screen.getByTitle('Export project as JSON')).toBeTruthy();
+    expect(screen.getByTitle('Import project from JSON')).toBeTruthy();
+  });
 });

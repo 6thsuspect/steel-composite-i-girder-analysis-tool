@@ -31,6 +31,14 @@ entirely in your browser; no server is involved in any calculation.
   export to **PDF**, **Excel** or **Print**.
 - Light/dark themes, resizable/collapsible panels, real-time validation.
 
+## Project files (JSON)
+
+Use **Export JSON / Import JSON** in the header (or Settings → Project File)
+to save and reload the complete project — all inputs, display settings,
+active tab and panel layout — as a single portable `.json` file. Import
+validates the file and merges it over defaults, keeping Ec and the modular
+ratio coherent.
+
 ## Tabs
 
 1. **Composite Girder Stress Analysis** — geometry, materials, loads;
