@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Crosshair, LayoutGrid, Maximize2, Minimize2, RotateCcw, Settings2, ZoomIn, ZoomOut,
+  Crosshair, Expand, LayoutGrid, Maximize2, Minimize2, RotateCcw, Settings2, ZoomIn, ZoomOut,
 } from 'lucide-react';
 import { analyze } from '../engine/wasm';
 import { useStore } from '../store/useStore';
 import { fmtSigned, stressColor } from '../utils/format';
+import { computeFitScale } from '../utils/geometry';
 import type { AnalysisResult, PointResult } from '../types';
 import { FigureSettings } from './FigureSettings';
 
@@ -101,10 +102,7 @@ export const CompositeDiagram: React.FC<Props> = ({
   const worldW = bounds.xMax - bounds.xMin;
   const worldH = bounds.yMax - bounds.yMin;
   const padding = 68;
-  const fitScale = Math.min(
-    Math.max(10, (size.w - padding * 2 - worldW * 0.06) / (worldW * 1.28)),
-    Math.max(10, (size.h - padding * 2) / (worldH * 1.12)),
-  );
+  const fitScale = computeFitScale(size.w, size.h, worldW, worldH, padding);
   const scale = fitScale * zoom;
   const cx = (bounds.xMin + bounds.xMax) / 2 - worldW * 0.09; // leave room for stress diagram on right
   const cy = (bounds.yMin + bounds.yMax) / 2;
@@ -326,7 +324,7 @@ export const CompositeDiagram: React.FC<Props> = ({
         </div>
         <div className="flex items-center gap-0.5">
           <button type="button" title="Fit Screen" onClick={resetView} className="rounded p-1 text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700">
-            <Maximize2 className="h-3.5 w-3.5" />
+            <Expand className="h-3.5 w-3.5" />
           </button>
           {fs.zoomButtons && (
             <>
