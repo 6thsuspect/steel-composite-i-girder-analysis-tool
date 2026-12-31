@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Crosshair, Maximize2, Minimize2, RotateCcw, Settings2, ZoomIn, ZoomOut,
+  Crosshair, LayoutGrid, Maximize2, Minimize2, RotateCcw, Settings2, ZoomIn, ZoomOut,
 } from 'lucide-react';
 import { analyze } from '../engine/wasm';
 import { useStore } from '../store/useStore';
@@ -28,6 +28,7 @@ export const CompositeDiagram: React.FC<Props> = ({
   const result = rawResult?.valid ? rawResult : null;
   const fs = useStore((s) => s.figureSettings);
   const appSettings = useStore((s) => s.appSettings);
+  const setAppSetting = useStore((s) => s.setAppSetting);
   const setInput = useStore((s) => s.setInput);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -115,7 +116,11 @@ export const CompositeDiagram: React.FC<Props> = ({
 
   const applyZoom = useCallback((factor: number, mx = size.w / 2, my = size.h / 2) => {
     setZoom((z) => {
-      const next = Math.max(0.25, Math.min(12, z * factor));
+      // No zoom limits: mouse-wheel scrolling (and the zoom buttons) may zoom
+      // in/out any amount. Only non-finite or non-positive results are rejected
+      // so the screen transform always stays valid.
+      const next = z * factor;
+      if (!Number.isFinite(next) || next <= 0) return z;
       const wx = toWorldX(mx);
       const wy = toWorldY(my);
       const nextScale = fitScale * next;
@@ -274,6 +279,40 @@ export const CompositeDiagram: React.FC<Props> = ({
   };
   const sel = result?.selected_point;
 
+  // Engineering grid tied to world (mm) coordinates: it moves with pan/zoom
+  // and adapts its spacing (nice 1/2/5 × 10^k mm steps, ~120 px apart) to the
+  // current magnification, so it stays sensible at any zoom level.
+  const gridContent = (() => {
+    if (!appSettings.showGrid || scale <= 0) return null;
+    const raw = 120 / scale;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    let step = 10 * mag;
+    for (const m of [1, 2, 5, 10]) {
+      if (m * mag >= raw) { step = m * mag; break; }
+    }
+    if (!Number.isFinite(step) || step <= 0) return null;
+    const wxA = toWorldX(0); const wxB = toWorldX(size.w);
+    const wyA = toWorldY(0); const wyB = toWorldY(size.h);
+    const xLo = Math.min(wxA, wxB); const xHi = Math.max(wxA, wxB);
+    const yLo = Math.min(wyA, wyB); const yHi = Math.max(wyA, wyB);
+    const isMajor = (v: number) => Math.round(v / step) % 5 === 0;
+    const lines: React.ReactNode[] = [];
+    let count = 0;
+    for (let gx = Math.ceil(xLo / step) * step; gx <= xHi && count < 400; gx += step, count++) {
+      lines.push(
+        <line key={`gx${gx}`} x1={toScreenX(gx)} y1={0} x2={toScreenX(gx)} y2={size.h}
+          stroke={line} strokeWidth={isMajor(gx) ? 0.9 : 0.55} opacity={isMajor(gx) ? 0.17 : 0.08} />,
+      );
+    }
+    for (let gy = Math.ceil(yLo / step) * step; gy <= yHi && count < 400; gy += step, count++) {
+      lines.push(
+        <line key={`gy${gy}`} x1={0} y1={toScreenY(gy)} x2={size.w} y2={toScreenY(gy)}
+          stroke={line} strokeWidth={isMajor(gy) ? 0.9 : 0.55} opacity={isMajor(gy) ? 0.17 : 0.08} />,
+      );
+    }
+    return lines;
+  })();
+
   return (
     <div ref={containerRef} className={`relative flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 ${heightClass}`}>
       {/* Toolbar */}
@@ -282,7 +321,7 @@ export const CompositeDiagram: React.FC<Props> = ({
           <Crosshair className="h-3.5 w-3.5 shrink-0 text-brand-600" />
           <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200">{title}</span>
           {result && <span className="hidden rounded bg-slate-200 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 sm:inline dark:bg-slate-700 dark:text-slate-300">
-            {Math.round(zoom * 100)}%
+            {zoom >= 1 ? `${Math.round(zoom * 100)}%` : `${(zoom * 100).toFixed(1)}%`}
           </span>}
         </div>
         <div className="flex items-center gap-0.5">
@@ -301,6 +340,15 @@ export const CompositeDiagram: React.FC<Props> = ({
           )}
           <button type="button" title="Reset View" onClick={resetView} className="rounded p-1 text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700">
             <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            title={appSettings.showGrid ? 'Hide Grid' : 'Show Grid'}
+            aria-pressed={appSettings.showGrid}
+            onClick={() => setAppSetting('showGrid', !appSettings.showGrid)}
+            className={`rounded p-1 hover:bg-slate-200 dark:hover:bg-slate-700 ${appSettings.showGrid ? 'text-brand-600' : 'text-slate-400 dark:text-slate-500'}`}
+          >
+            <LayoutGrid className="h-3.5 w-3.5" />
           </button>
           <button type="button" title="Full Screen" onClick={toggleFullscreen} className="rounded p-1 text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700">
             {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -337,16 +385,7 @@ export const CompositeDiagram: React.FC<Props> = ({
             </pattern>
           </defs>
 
-          {appSettings.showGrid && (
-            <g opacity={0.08}>
-              {Array.from({ length: 21 }, (_, i) => (
-                <line key={`gx${i}`} x1={size.w * i / 20} y1={0} x2={size.w * i / 20} y2={size.h} stroke={line} />
-              ))}
-              {Array.from({ length: 21 }, (_, i) => (
-                <line key={`gy${i}`} x1={0} y1={size.h * i / 20} x2={size.w} y2={size.h * i / 20} stroke={line} />
-              ))}
-            </g>
-          )}
+          {gridContent}
 
           {/* Coordinate axes */}
           {fs.coordinateAxes && (

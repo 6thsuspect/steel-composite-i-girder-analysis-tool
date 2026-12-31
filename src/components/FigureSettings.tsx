@@ -19,6 +19,8 @@ const TOGGLES: { key: keyof FS; label: string }[] = [
 export const FigureSettings: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const fs = useStore((s) => s.figureSettings);
   const set = useStore((s) => s.setFigureSetting);
+  const appSettings = useStore((s) => s.appSettings);
+  const setAppSetting = useStore((s) => s.setAppSetting);
 
   return (
     <div className="absolute right-0 top-8 z-50 w-64 rounded-lg border border-slate-300 bg-white p-3 shadow-xl dark:border-slate-600 dark:bg-slate-800">
@@ -33,6 +35,7 @@ export const FigureSettings: React.FC<{ onClose: () => void }> = ({ onClose }) =
         </button>
       </div>
       <div className="max-h-72 overflow-y-auto pr-1">
+        <Toggle label="Background grid" checked={appSettings.showGrid} onChange={(v) => setAppSetting('showGrid', v)} />
         {TOGGLES.map((t) => (
           <Toggle key={t.key} label={t.label} checked={Boolean(fs[t.key])} onChange={(v) => set(t.key, v as never)} />
         ))}
