@@ -81,4 +81,26 @@ describe('Application UI smoke tests', () => {
     expect(useStore.getState().appSettings.showGrid).toBe(true);
     expect(screen.getByTitle('Hide Grid')).toBeTruthy();
   });
+
+  it('Fit Screen restores 100% zoom after wheel zooming the canvas', async () => {
+    useStore.getState().setField('tw', 12);
+    const { container } = render(<App />);
+    await waitFor(() => expect(screen.getByText(/Rust\/WASM ready/)).toBeTruthy(), { timeout: 5000 });
+
+    const zoomBadge = () => {
+      const el = screen.getAllByText(/^\d+(\.\d+)?%$/).find((n) => n.className.includes('font-mono'));
+      return el?.textContent ?? '';
+    };
+    await waitFor(() => expect(zoomBadge()).toBe('100%'));
+
+    const svg = container.querySelector('svg.select-none');
+    expect(svg).toBeTruthy();
+    fireEvent.wheel(svg!, { deltaY: -600 });
+    fireEvent.wheel(svg!, { deltaY: -600 });
+    fireEvent.wheel(svg!, { deltaY: -600 });
+    await waitFor(() => expect(zoomBadge()).not.toBe('100%'));
+
+    fireEvent.click(screen.getByTitle('Fit Screen'));
+    await waitFor(() => expect(zoomBadge()).toBe('100%'));
+  });
 });
