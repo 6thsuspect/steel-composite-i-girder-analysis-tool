@@ -66,4 +66,19 @@ describe('Application UI smoke tests', () => {
     await waitFor(() => expect(useStore.getState().result!.valid).toBe(false));
     expect(screen.getByText(/Input errors/)).toBeTruthy();
   });
+
+  it('toggles the diagram grid on and off from the canvas toolbar', async () => {
+    useStore.getState().setField('tw', 12); // undo previous test's invalid input
+    render(<App />);
+    await waitFor(() => expect(screen.getByText(/Rust\/WASM ready/)).toBeTruthy(), { timeout: 5000 });
+
+    expect(useStore.getState().appSettings.showGrid).toBe(true);
+    fireEvent.click(screen.getByTitle('Hide Grid'));
+    expect(useStore.getState().appSettings.showGrid).toBe(false);
+    expect(screen.getByTitle('Show Grid')).toBeTruthy();
+
+    fireEvent.click(screen.getByTitle('Show Grid'));
+    expect(useStore.getState().appSettings.showGrid).toBe(true);
+    expect(screen.getByTitle('Hide Grid')).toBeTruthy();
+  });
 });
