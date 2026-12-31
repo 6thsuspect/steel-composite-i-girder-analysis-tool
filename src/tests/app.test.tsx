@@ -108,5 +108,6 @@ describe('Application UI smoke tests', () => {
     render(<App />);
     expect(screen.getByTitle('Export project as JSON')).toBeTruthy();
     expect(screen.getByTitle('Import project from JSON')).toBeTruthy();
+    expect(screen.getByAltText('Steel composite I-girder logo')).toBeTruthy();
   });
 });

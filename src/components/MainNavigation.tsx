@@ -26,7 +26,7 @@ export const MainNavigation: React.FC = () => {
     <header className="z-30 shrink-0 border-b border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 print:hidden">
       <div className="flex items-center justify-between gap-3 px-3 py-1.5">
         <div className="flex min-w-0 items-center gap-2">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-brand-600 font-mono text-xs font-bold text-white">I+</div>
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Steel composite I-girder logo" className="h-7 w-7 shrink-0 rounded-md" />
           <div className="min-w-0">
             <div className="truncate text-xs font-bold text-slate-900 dark:text-slate-100">
               Steel Composite I-Girder Stress Analysis &amp; Shrinkage Calculator
